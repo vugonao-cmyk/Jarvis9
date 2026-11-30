@@ -94,6 +94,14 @@ As músicas vêm do acervo livre do Internet Archive (artistas independentes e n
 - **Abrir sites:** peça "abre o YouTube e toca lofi", "mostra no mapa a padaria mais próxima", "pesquisa no Google tal coisa". Se o navegador bloquear a abertura automática, aparece um botão **🔗 Abrir** na conversa.
 - **Troca automática de modelo:** se um modelo do Google estiver sobrecarregado, ele passa sozinho para outro.
 
+## A mão e o mouse dele
+
+O assistente tem a própria mão e o próprio mouse, só dentro desta tela. O mouse de verdade do celular ou do computador continua sendo o seu.
+
+Peça "aponta as configurações", "clica no microfone" ou "mostra o campo de texto". A mão desliza até lá e, se for um clique, aperta o botão. Dá para apontar ou clicar em: microfone, configurações, prontidão, limpar, instalar, campo de texto, enviar e a conversa. "Guarda a mão" esconde o mouse dele.
+
+Ele ainda não mexe no mouse do sistema, em outras abas nem em outros aplicativos.
+
 ## Personalizar a personalidade
 
 Nas configurações há o campo **Personalidade (prompt do sistema)**. Edite à vontade, por exemplo:
