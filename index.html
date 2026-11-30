@@ -106,6 +106,41 @@
     border:1px solid var(--line);padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;
     transition:opacity .3s;pointer-events:none;max-width:90vw;text-align:center;z-index:10}
   #toast.show{opacity:1}
+  /* Mão e mouse do assistente: não captura o ponteiro da pessoa */
+  #mao{position:fixed;z-index:30;width:84px;left:16px;top:16px;pointer-events:none;opacity:0;
+    transform:translate(-16px,-6px);
+    transition:left .62s cubic-bezier(.22,.8,.28,1),top .62s cubic-bezier(.22,.8,.28,1),opacity .35s;
+    filter:drop-shadow(0 8px 12px rgba(0,0,0,.5))}
+  #mao.viva{opacity:1}
+  #mao.viva.descansando{opacity:.8}
+  #maoDesenho{width:84px;transform-origin:16px 6px}
+  #mao.espelhada #maoDesenho{transform:scaleX(-1)}
+  #mao .cursor{fill:var(--glow)}
+  #mao .hand{fill:#071523;stroke:var(--glow2);stroke-width:1.7;stroke-linejoin:round}
+  #maoRotulo{display:inline-block;margin-left:10px;font-size:9px;letter-spacing:1.4px;text-transform:uppercase;
+    color:var(--glow2);white-space:nowrap;text-shadow:0 0 8px rgba(56,214,255,.75)}
+  #mao.espelhada #maoRotulo{position:absolute;right:calc(100% - 12px);top:64px;margin:0 8px 0 0}
+  #mao:not(.descansando) #maoRotulo{visibility:hidden}
+  #mao.clicando #maoDesenho{animation:maoClick .28s ease}
+  #mao.espelhada.clicando #maoDesenho{animation:maoClickEsq .28s ease}
+  @keyframes maoClick{
+    0%{transform:none}
+    45%{transform:translateY(5px) scale(.92)}
+    100%{transform:none}
+  }
+  @keyframes maoClickEsq{
+    0%{transform:scaleX(-1)}
+    45%{transform:translateY(5px) scaleX(-.92) scaleY(.92)}
+    100%{transform:scaleX(-1)}
+  }
+  #maoAnel{position:fixed;z-index:29;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;
+    border:2px solid var(--glow2);pointer-events:none;opacity:0}
+  #maoAnel.pisca{animation:maoAnel .45s ease-out}
+  @keyframes maoAnel{from{opacity:.95;transform:scale(.35)}to{opacity:0;transform:scale(2.4)}}
+  @media (prefers-reduced-motion:reduce){
+    #mao{transition:opacity .2s}
+    #mao.clicando,#maoAnel.pisca{animation:none}
+  }
 </style>
 </head>
 <body>
@@ -183,6 +218,17 @@
     </form>
   </dialog>
 
+  <div id="mao" aria-hidden="true">
+    <div id="maoDesenho">
+      <svg viewBox="0 0 64 72">
+        <path class="cursor" d="M14 4l.2 18.5 6.2-4.6 6.4 11.2 4.2-2.2-6.6-11.4 8.6.4z"/>
+        <path class="hand" d="M26 24.5c.2-4 3.2-6.4 6.2-4.8l1.6 8.2-.2-12.4c0-4.2 3.4-6.6 6.4-4.6l.4 16.2 1.4-10.6c.6-4 4-5.8 6.8-3.4 1.2 1 1.8 2.6 1.6 4.2l-1.2 12.2 6.2-5.2c3-2.6 7.2-.8 8 2.8.4 1.8-.2 3.6-1.4 4.8L48 58.2c-2.6 5.4-8 9-13.8 9h-5.2c-7.4 0-13.8-4.6-16.4-11.2l-5.4-14c-1.2-3.2.2-6.8 3.4-8 2.4-1 5 .1 6.2 2.2l3.2 6.6V24.5z"/>
+      </svg>
+    </div>
+    <span id="maoRotulo">mouse</span>
+  </div>
+  <div id="maoAnel" aria-hidden="true"></div>
+
   <div id="toast"></div>
 
 <script>
@@ -209,13 +255,17 @@ function toolsPrompt(searchOn){
 CAPACIDADES DO SISTEMA (siga sempre):
 ${searchOn
   ? '- Você TEM acesso à pesquisa do Google. Use-a para qualquer informação atual ou que você não saiba com certeza: notícias, clima, preços, cotações, resultados de jogos, horários, lançamentos. Nunca diga que não tem acesso à internet.'
-  : '- Você tem as ferramentas "clima" (tempo e previsão de qualquer cidade), "wikipedia" (fatos sobre pessoas, lugares, história, ciência), "cotacao" (dólar, euro, bitcoin etc. em reais) e "tocar_musica" (toca uma música livre de direitos, sem custo e sem propaganda, com um player dentro da conversa). Use-as sempre que o assunto pedir, em vez de chutar. Para notícias ou outros assuntos do dia que essas ferramentas não cobrem, avise que sua informação pode estar desatualizada e ofereça abrir uma pesquisa no Google.'}
+  : '- Você tem as ferramentas "clima" (tempo e previsão de qualquer cidade), "wikipedia" (fatos sobre pessoas, lugares, história, ciência), "cotacao" (dólar, euro, bitcoin etc. em reais), "tocar_musica" (toca uma música livre de direitos, sem custo e sem propaganda, com um player dentro da conversa) e "usar_mao" (sua própria mão e mouse dentro desta tela). Use-as sempre que o assunto pedir, em vez de chutar. Para notícias ou outros assuntos do dia que essas ferramentas não cobrem, avise que sua informação pode estar desatualizada e ofereça abrir uma pesquisa no Google.'}
 - Quando o usuário pedir para tocar, colocar ou ouvir uma música — inclusive um pedido de "rádio" ou "estação" de um estilo, como "bota uma rádio de pop", "quero ouvir jazz", "toca um rap" — use a ferramenta "tocar_musica" passando o estilo ou nome pedido (nunca o [[ABRIR: ...]] do YouTube para isso). Ela já monta uma leva de várias faixas parecidas, tocando uma atrás da outra como uma rádio de verdade. É o acervo livre do Internet Archive, então músicas de artistas independentes, não os sucessos comerciais do momento — se o usuário pedir por "as mais tocadas de hoje" ou um hit específico bem conhecido, explique com uma frase que isso não está disponível de graça e sem propaganda, mas ofereça tocar algo do mesmo estilo. Se não achar nada, diga isso e sugira outro nome, artista ou estilo. Depois de chamar a ferramenta, responda apenas confirmando em uma frase curta, o player já aparece sozinho na conversa (ele já vem com um botão de próxima faixa, então não precisa avisar sobre isso). Se o usuário pedir para trocar, pular ou mudar a música que está tocando, chame "tocar_musica" de novo (repita a busca anterior ou refine, conforme o pedido).
 - Você pode ABRIR sites para o usuário. Quando ele pedir para abrir, mostrar, tocar, assistir ou pesquisar algo visualmente, termine a resposta com uma linha exatamente neste formato:
 [[ABRIR: https://endereco-completo]]
   Exemplos: pesquisa no Google → https://www.google.com/search?q=termo+da+busca ; vídeo ou música no YouTube → https://www.youtube.com/results?search_query=termo ; mapa ou rota → https://www.google.com/maps/search/local ; um site conhecido → o endereço dele.
   Use no máximo um [[ABRIR: ...]] por resposta e diga na fala que está abrindo. Não escreva o endereço fora dessa linha.
-- Você não controla o computador, outras abas nem outros aplicativos. Se pedirem isso, explique em uma frase que essa função virá na versão para computador.`;
+- Você tem a sua própria mão e o seu próprio mouse, só dentro desta tela. O mouse da pessoa continua livre. Quando pedirem para apontar, mostrar, mover a mão ou clicar em algo daqui, chame a ferramenta "usar_mao" se ela estiver disponível. Se não estiver, termine a resposta com uma linha neste formato (não use os dois ao mesmo tempo):
+[[MAO: acao alvo]]
+  acao é apontar, clicar ou guardar. alvo é um destes: microfone, configuracoes, prontidao, limpar, instalar, campo, enviar, conversa, centro.
+  Exemplos: [[MAO: clicar microfone]] ou [[MAO: apontar configuracoes]]. No máximo dois por resposta. Diga na fala o que a mão está fazendo. Não escreva o comando fora dessa linha. Não clique em apagar memória nem em nada que apague dados.
+- Você não controla o mouse do computador, outras abas nem outros aplicativos. Se pedirem isso, explique em uma frase que a sua mão só alcança esta tela, e que o controle do computador virá na versão para PC.`;
 }
 
 const DEFAULT_MODELS = { gemini: 'gemini-flash-lite-latest', groq: 'llama-3.3-70b-versatile' };
@@ -368,7 +418,11 @@ function setState(s){
   statusEl.textContent = s === 'standby' ? `Em prontidão · diga "${cfg.nome}"` : STATUS[s];
 }
 function setStatusDetail(t){ if (orb.className === 'thinking') statusEl.textContent = t; }
-function applyTitle(){ $('title').textContent = cfg.nome; document.title = cfg.nome; }
+function applyTitle(){
+  $('title').textContent = cfg.nome; document.title = cfg.nome;
+  const rotulo = $('maoRotulo');
+  if (rotulo) rotulo.textContent = 'mouse do ' + cfg.nome;
+}
 
 function renderHistory(){
   chat.innerHTML = '';
@@ -466,7 +520,12 @@ const TOOL_DECLS = [
   { name:'cotacao', description:'Cotação atual de moedas e cripto em relação ao real, ex: USD, EUR, BTC.',
     parameters:{ type:'object', properties:{ moedas:{ type:'string', description:'Códigos separados por vírgula, ex: USD,EUR,BTC' } }, required:['moedas'] } },
   { name:'tocar_musica', description:'Toca uma música gratuita e livre de direitos autorais, sem propaganda, com um player dentro da própria conversa. Use quando o usuário pedir para tocar, colocar ou ouvir uma música, inclusive um pedido genérico como "toca uma música eletrônica aleatória". É o acervo de música livre do Internet Archive (netlabels e artistas independentes), não o Spotify nem o YouTube, então a versão original de um sucesso famoso comercial não vai estar disponível.',
-    parameters:{ type:'object', properties:{ busca:{ type:'string', description:'Nome da música e/ou artista, ou um estilo (ex: lofi, jazz, acústico) se o pedido for genérico' } }, required:['busca'] } }
+    parameters:{ type:'object', properties:{ busca:{ type:'string', description:'Nome da música e/ou artista, ou um estilo (ex: lofi, jazz, acústico) se o pedido for genérico' } }, required:['busca'] } },
+  { name:'usar_mao', description:'Move a mão e o mouse exclusivos do assistente dentro desta tela. Não é o mouse da pessoa. Use quando pedirem para apontar, mostrar ou clicar em algo da interface.',
+    parameters:{ type:'object', properties:{
+      acao:{ type:'string', description:'apontar, clicar ou guardar' },
+      alvo:{ type:'string', description:'microfone, configuracoes, prontidao, limpar, instalar, campo, enviar, conversa ou centro' }
+    }, required:['acao','alvo'] } }
 ];
 function toolDecls(){
   if (!cloudReady()) return TOOL_DECLS;
@@ -575,6 +634,9 @@ const TOOLS = {
       result:{ ok:true, tocando:primeira.nome, artista:primeira.artista, mais_na_fila:fila.length },
       player:primeira
     };
+  },
+  async usar_mao({ acao, alvo }){
+    return { result:agendarMao({ acao, alvo }) };
   }
 };
 
@@ -649,18 +711,24 @@ function wantsMusic(t){
   return /\b(toca|tocar|toque|coloca|colocar|bota|p[oõ]e|escuta|escutar|ouvir|ouve)\w*\b[^.!?]{0,40}\b(m[uú]sica|som|faixa|playlist)\b/i.test(t)
       || /\bm[uú]sica\b[^.!?]{0,40}\b(toca|tocar|toque|coloca|colocar|bota|ouvir|ouve)\w*\b/i.test(t);
 }
+function wantsHand(t){
+  if (!t) return false;
+  return /\b(m[aã]o|mouse|ponteiro|cursor)\b/i.test(t)
+      || /\b(aponta|apontar|aponte|clica|clicar|clique)\b/i.test(t);
+}
 
 async function askAI(){
   const recent = history.slice(-24);
   const lastUser = [...recent].reverse().find(m => m.role === 'user');
   const forceMusic = lastUser && wantsMusic(lastUser.text) && cfg.provider === 'gemini';
+  const forceHand = lastUser && wantsHand(lastUser.text) && cfg.provider === 'gemini';
   const first = cfg.model || DEFAULT_MODELS[cfg.provider];
   const models = [first, ...FALLBACK_MODELS[cfg.provider].filter(m => m !== first)];
   let lastErr;
   for (const model of models){
     try{
       if (cfg.provider === 'groq') return await callGroq(model, recent);
-      if (searchActive() && !forceMusic){
+      if (searchActive() && !forceMusic && !forceHand){
         try{ return await callGemini(model, recent, true); }
         catch(e){
           // Pesquisa Google recusada (cota do plano grátis ou modelo sem suporte): segue sem ela
@@ -712,19 +780,164 @@ function tryOpen(url){
   return !!w;
 }
 
+/* ================== MÃO E MOUSE DO ASSISTENTE ================== */
+let maoJa = new Set();
+let maoCadeia = Promise.resolve();
+const MAO_ALVOS = [
+  { chaves:['microfone','orb','falar','bola'], id:'orb', podeClicar:true },
+  { chaves:['configuracoes','engrenagem','ajustes','settings','config'], id:'btnSettings', podeClicar:true },
+  { chaves:['limpar','vassoura'], id:'btnNovo', podeClicar:true },
+  { chaves:['prontidao','standby'], id:'btnStandby', podeClicar:true },
+  { chaves:['instalar','instalacao'], id:'btnInstall', podeClicar:true },
+  { chaves:['campo','digitar','caixa','input'], id:'input', podeClicar:true, foco:true },
+  { chaves:['enviar','seta'], sel:'#composer .btn', podeClicar:true },
+  { chaves:['conversa','chat','mensagens'], id:'chat', podeClicar:false },
+  { chaves:['titulo','cabecalho'], sel:'header h1', podeClicar:false }
+];
+function semAcento(s){
+  return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+}
+function maoVisivel(el){
+  if (!el || el.hidden) return false;
+  const r = el.getBoundingClientRect();
+  return r.width > 2 && r.height > 2;
+}
+function resolverAlvo(alvo){
+  const t = semAcento(alvo).replace(/\s+/g, ' ').trim();
+  if (!t || t === 'centro' || t === 'tela' || t === 'meio'){
+    return { x:window.innerWidth / 2, y:window.innerHeight / 2, el:null, podeClicar:false, nome:'centro' };
+  }
+  const coord = t.match(/^(\d{1,3})\s*%?\s*[, ]\s*(\d{1,3})\s*%?$/);
+  if (coord){
+    const xp = Math.max(0, Math.min(100, Number(coord[1])));
+    const yp = Math.max(0, Math.min(100, Number(coord[2])));
+    return { x:xp / 100 * window.innerWidth, y:yp / 100 * window.innerHeight, el:null, podeClicar:false, nome:'coordenada' };
+  }
+  for (const item of MAO_ALVOS){
+    if (!item.chaves.some(k => t.includes(k))) continue;
+    const el = item.id ? $(item.id) : document.querySelector(item.sel);
+    if (!el) return null;
+    if (!maoVisivel(el)) return { erro:'O alvo "' + item.chaves[0] + '" não está visível nesta tela agora.' };
+    const r = el.getBoundingClientRect();
+    return {
+      x:r.left + r.width / 2, y:r.top + Math.min(r.height / 2, 48),
+      el, podeClicar:item.podeClicar, foco:!!item.foco, nome:item.chaves[0]
+    };
+  }
+  return null;
+}
+function interpretarMao(bruto){
+  const t = semAcento(bruto).replace(/[^a-z0-9%,. ]/g, ' ').replace(/\s+/g, ' ').trim();
+  let acao = 'apontar';
+  if (/\b(clicar|clique|click|apertar|aperta|pressiona)\b/.test(t)) acao = 'clicar';
+  else if (/\b(guardar|guarde|esconder|esconde|sair|sai|tira|tirar)\b/.test(t)) acao = 'guardar';
+  const alvo = t
+    .replace(/\b(clicar|clique|click|apertar|aperta|pressiona|guardar|guarde|esconder|esconde|sair|sai|tira|tirar|mover|mova|apontar|aponte|mostrar|mostra|a|o|os|as|no|na|mao|mouse|sua|seu)\b/g, ' ')
+    .replace(/\s+/g, ' ').trim();
+  return { acao, alvo };
+}
+function extractMao(text){
+  const pedidos = [];
+  const re = /\[\[\s*M[AÃ]O\s*:\s*([^\]]+?)\s*\]\]/gi;
+  let m;
+  while ((m = re.exec(text))) pedidos.push(interpretarMao(m[1]));
+  const clean = text.replace(/\[\[\s*M[AÃ]O\s*:[^\]]*\]\]/gi, '').replace(/\n{3,}/g, '\n\n').trim();
+  return { clean, pedidos };
+}
+function executarMao(acao, alvo){
+  return new Promise(resolve => {
+    const mao = $('mao');
+    if (!mao){ resolve(); return; }
+    if (acao === 'guardar'){
+      mao.classList.remove('viva', 'descansando', 'clicando');
+      setTimeout(resolve, 380);
+      return;
+    }
+    if (!alvo || alvo.x == null){ resolve(); return; }
+    mao.classList.remove('descansando');
+    mao.classList.add('viva');
+    const rotulo = $('maoRotulo');
+    if (rotulo) rotulo.textContent = 'mouse do ' + (cfg.nome || 'Jarvis');
+    colocarMao(alvo.x, alvo.y);
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    setTimeout(() => {
+      if (acao === 'clicar' && alvo.el && alvo.podeClicar && maoVisivel(alvo.el)){
+        mao.classList.add('clicando');
+        const anel = $('maoAnel');
+        if (anel){
+          anel.style.left = Math.round(alvo.x) + 'px';
+          anel.style.top = Math.round(alvo.y) + 'px';
+          anel.classList.remove('pisca');
+          void anel.offsetWidth;
+          anel.classList.add('pisca');
+        }
+        if (alvo.foco) alvo.el.focus();
+        else alvo.el.click();
+        setTimeout(() => { mao.classList.remove('clicando'); resolve(); }, reduced ? 0 : 320);
+      } else resolve();
+    }, reduced ? 0 : 640);
+  });
+}
+function agendarMao(pedido){
+  const bruto = semAcento(pedido && pedido.acao);
+  const acao = /\bclic/.test(bruto) ? 'clicar' : /\b(guard|escond|sai|tira)/.test(bruto) ? 'guardar' : 'apontar';
+  const alvoTxt = pedido && pedido.alvo != null ? String(pedido.alvo) : '';
+  const alvoChave = semAcento(alvoTxt);
+  const chave = acao + '|' + alvoChave;
+  const previo = [...maoJa].find(k => k.endsWith('|' + alvoChave));
+  if (maoJa.has(chave) || (previo && (previo.startsWith('clicar|') || acao !== 'clicar'))){
+    return { ok:true, repetido:true, acao, alvo:alvoTxt };
+  }
+  if (acao === 'guardar'){
+    maoJa.add(chave);
+    maoCadeia = maoCadeia.then(() => executarMao('guardar', null));
+    return { ok:true, acao:'guardar' };
+  }
+  const resolvido = resolverAlvo(alvoTxt);
+  if (!resolvido){
+    return { ok:false, erro:'Não encontrei "' + (alvoTxt || 'isso') + '" nesta tela. Dá para apontar o microfone, as configurações, a prontidão, limpar, instalar, o campo de texto, enviar, a conversa ou o centro.' };
+  }
+  if (resolvido.erro) return { ok:false, erro:resolvido.erro };
+  const acaoFinal = (acao === 'clicar' && !resolvido.podeClicar) ? 'apontar' : acao;
+  maoJa.add(chave);
+  maoJa.add(acaoFinal + '|' + semAcento(alvoTxt));
+  maoCadeia = maoCadeia.then(() => executarMao(acaoFinal, resolvido));
+  return { ok:true, acao:acaoFinal, onde:resolvido.nome };
+}
+function colocarMao(x, y){
+  const mao = $('mao');
+  if (!mao) return;
+  mao.classList.toggle('espelhada', x > window.innerWidth - 120);
+  mao.style.left = Math.round(x) + 'px';
+  mao.style.top = Math.round(y) + 'px';
+}
+function pousarMao(){
+  const mao = $('mao');
+  if (!mao) return;
+  colocarMao(28, Math.max(140, Math.round(window.innerHeight * 0.4)));
+  mao.classList.add('viva', 'descansando');
+  const rotulo = $('maoRotulo');
+  if (rotulo) rotulo.textContent = 'mouse do ' + (cfg.nome || 'Jarvis');
+}
+
 /* ================== ENVIO ================== */
 async function send(text){
   text = text.trim();
   if (!text || busy) return;
   if (!cfg.key){ openSettings(); toast('Configure a chave da API primeiro.'); return; }
   busy = true; busySince = Date.now();
+  maoJa = new Set();
   addMsg(text, 'user');
   history.push({ role:'user', text });
   cloudSaveMessage('user', text);
   setState('thinking');
   try{
     const { text:raw, sources, players } = await askAI();
-    const { clean, url } = extractOpen(raw);
+    const aberto = extractOpen(raw);
+    const extraido = extractMao(aberto.clean);
+    const clean = extraido.clean;
+    const url = aberto.url;
+    extraido.pedidos.forEach(p => agendarMao(p));
     const reply = clean || 'Pronto, senhor.';
     history.push({ role:'assistant', text:reply });
     store.set('jarvis_hist', history.slice(-200));
@@ -1033,6 +1246,8 @@ applyTitle();
 renderHistory();
 loadVoices();
 setState('idle');
+pousarMao();
+window.addEventListener('resize', () => { if ($('mao') && $('mao').classList.contains('descansando')) pousarMao(); });
 if (!cfg.key) setTimeout(() => { addMsg('Primeiro acesso: abra as configurações (⚙) e cole a sua chave gratuita da API.', 'sys'); openSettings(); }, 400);
 if (cfg.space) initCloud();
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')){
